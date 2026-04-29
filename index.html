@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meme Reincarnation 😂</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--y:#facc15;--p:#ec4899;--bg:#0d0d0d;--card:#1a1a1a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:#fff;font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* BG COLLAGE */
+#bg-collage{position:fixed;inset:0;z-index:0;display:grid;grid-template-columns:repeat(auto-fill,80px);gap:4px;opacity:0.06;pointer-events:none;overflow:hidden;}
+.bg-tile{width:80px;height:60px;background:#888;border-radius:4px;font-size:28px;display:flex;align-items:center;justify-content:center;}
+
+/* LAYOUT */
+.container{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:20px 16px;}
+
+/* HEADER */
+header{text-align:center;margin-bottom:30px;}
+h1{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(2rem,7vw,4rem);color:var(--y);
+  text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000;
+  transform:rotate(-1deg);display:inline-block;line-height:1;}
+.subtitle{font-size:1rem;color:#fff;transform:rotate(0.8deg);display:inline-block;margin-top:6px;}
+.bubble{display:inline-block;background:var(--p);color:#fff;padding:6px 16px;border-radius:20px;
+  position:relative;font-weight:700;margin-top:10px;font-size:0.9rem;}
+.bubble::after{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  border:8px solid transparent;border-top-color:var(--p);border-bottom:0;}
+
+/* CARDS */
+.card{background:var(--card);border-radius:16px;padding:24px;margin-bottom:24px;
+  border:2px solid #333;position:relative;}
+
+/* CAMERA */
+#cam-wrap{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:1;border-radius:16px;
+  border:4px solid var(--y);box-shadow:0 0 20px var(--y),0 0 40px rgba(250,204,21,0.3);overflow:hidden;background:#111;}
+#video,#snapCanvas{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px;}
+#snapCanvas{display:none;position:absolute;inset:0;}
+#countdown-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.5);font-family:Impact,sans-serif;font-size:8rem;color:var(--y);
+  text-shadow:0 0 20px var(--y);opacity:0;pointer-events:none;border-radius:12px;z-index:5;}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;border-radius:12px;pointer-events:none;transition:opacity 0.15s;z-index:6;}
+
+.btn{display:inline-block;padding:12px 24px;border:none;border-radius:10px;font-family:'Nunito',sans-serif;
+  font-weight:900;font-size:1rem;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;text-transform:uppercase;}
+.btn:hover{transform:scale(1.05);}
+.btn:active{transform:scale(0.97);}
+.btn-y{background:var(--y);color:#000;box-shadow:0 4px 0 #a16207;}
+.btn-p{background:var(--p);color:#fff;box-shadow:0 4px 0 #9d174d;}
+.btn-sm{padding:8px 16px;font-size:0.85rem;}
+.btn-outline{background:transparent;border:2px solid var(--y);color:var(--y);}
+
+.cam-btns{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap;}
+
+/* EXPRESSION PICKER */
+#expr-picker{display:none;}
+.expr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.expr-btn{background:#222;border:3px solid #444;border-radius:12px;padding:14px;font-size:2rem;
+  cursor:pointer;transition:0.2s;text-align:center;}
+.expr-btn:hover,.expr-btn.selected{border-color:var(--y);background:rgba(250,204,21,0.1);}
+.expr-label{font-size:0.75rem;color:#aaa;display:block;margin-top:4px;}
+
+/* LOADING */
+#loading{display:none;text-align:center;padding:30px;}
+.spin-memes{font-size:3rem;animation:spin 0.8s linear infinite;display:inline-block;}
+@keyframes spin{100%{transform:rotate(360deg);}}
+.typewriter{font-size:1rem;color:var(--y);margin-top:12px;min-height:24px;}
+
+/* RESULT */
+#result{display:none;}
+.past-life-badge{text-align:center;margin-bottom:20px;}
+.past-life-badge h2{font-family:Impact,sans-serif;font-size:clamp(1.8rem,5vw,3rem);color:var(--y);
+  text-shadow:-2px -2px 0 #000,2px 2px 0 #000;animation:pop 0.5s ease;}
+@keyframes pop{0%{transform:scale(0);}80%{transform:scale(1.1);}100%{transform:scale(1);}}
+.expr-badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;}
+.badge{background:#333;border:1px solid #555;padding:4px 12px;border-radius:20px;font-size:0.85rem;color:var(--y);}
+.iq-badge{background:var(--p);color:#fff;padding:6px 16px;border-radius:20px;font-weight:700;font-size:1.1rem;}
+.why-text{color:#aaa;font-size:0.9rem;text-align:center;margin:8px 0;}
+
+#memeCanvas{width:100%;max-width:480px;border-radius:12px;display:block;margin:0 auto;
+  border:4px solid var(--p);box-shadow:0 0 20px var(--p);}
+
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+
+/* HALL OF FAME */
+#hof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.hof-card{background:#222;border-radius:10px;overflow:hidden;border:2px solid #333;transition:0.2s;}
+.hof-card:hover{border-color:var(--y);}
+.hof-card img{width:100%;display:block;}
+.hof-card-title{padding:6px;font-size:0.75rem;color:#aaa;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* DOGE EASTER EGG */
+.doge-word{position:fixed;font-family:'Nunito',sans-serif;font-weight:900;font-size:1.5rem;
+  pointer-events:none;animation:float-away 2s forwards;z-index:999;}
+@keyframes float-away{0%{opacity:1;transform:translateY(0) rotate(var(--r));}100%{opacity:0;transform:translateY(-120px) rotate(var(--r));}}
+
+/* MOBILE */
+@media(max-width:500px){
+  #hof-grid{grid-template-columns:repeat(2,1fr);}
+  .result-btns{flex-direction:column;}
+  .result-btns .btn{width:100%;}
+}
+</style>
+</head>
+<body>
+<div id="bg-collage"></div>
+
+<div class="container">
+  <!-- HEADER -->
+  <header>
+    <h1>MEME REINCARNATION 😂</h1><br>
+    <span class="subtitle">What meme were you in your past life?</span><br>
+    <div class="bubble">Past lives discovered: <span id="counter">0</span></div>
+  </header>
+
+  <!-- CAMERA CARD -->
+  <div class="card">
+    <div id="cam-wrap">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="snapCanvas"></canvas>
+      <div id="countdown-overlay"></div>
+      <div id="flash"></div>
+    </div>
+
+    <div class="cam-btns">
+      <button class="btn btn-y" id="btnSnap">📸 SNAP YOUR FATE</button>
+      <button class="btn btn-outline btn-sm" id="btnRetake" style="display:none">🔄 Retake</button>
+    </div>
+
+    <!-- Expression picker fallback -->
+    <div id="expr-picker">
+      <p style="text-align:center;color:#aaa;margin-top:16px;font-size:0.9rem">📷 No camera — pick your energy:</p>
+      <div class="expr-grid">
+        <div class="expr-btn" data-expr="happy and joyful" data-label="Happy">😊<span class="expr-label">Happy</span></div>
+        <div class="expr-btn" data-expr="sad and disappointed" data-label="Sad">😢<span class="expr-label">Sad</span></div>
+        <div class="expr-btn" data-expr="shocked and surprised" data-label="Shocked">😲<span class="expr-label">Shocked</span></div>
+        <div class="expr-btn" data-expr="angry and frustrated" data-label="Angry">😠<span class="expr-label">Angry</span></div>
+        <div class="expr-btn" data-expr="confused and puzzled" data-label="Confused">😕<span class="expr-label">Confused</span></div>
+        <div class="expr-btn" data-expr="dramatically overwhelmed" data-label="Dramatic">😱<span class="expr-label">Dramatic</span></div>
+      </div>
+      <div style="text-align:center;margin-top:12px">
+        <button class="btn btn-p" id="btnAnalyzeExpr" disabled>🪄 FIND MY MEME PAST LIFE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading" class="card" style="text-align:center">
+    <div class="spin-memes">🌀😂🐸</div>
+    <div class="typewriter" id="tw-text">Consulting the ancient meme archives...</div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="card">
+    <div class="past-life-badge">
+      <div style="font-size:0.75rem;color:var(--p);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">⚡ PAST LIFE REVEALED ⚡</div>
+      <h2 id="pastLifeTitle">THE RELATABLE OVERTHINKER</h2>
+      <div class="expr-badges" id="exprBadges"></div>
+      <div class="why-text" id="whyText"></div>
+      <span class="iq-badge">MEME IQ: <span id="memeIQ">??</span>%</span>
+    </div>
+
+    <canvas id="memeCanvas" width="480" height="480"></canvas>
+
+    <div class="result-btns">
+      <button class="btn btn-y" id="btnDownload">⬇️ DOWNLOAD MEME</button>
+      <button class="btn btn-p" id="btnEnhance">🪄 Enhance Caption</button>
+      <button class="btn btn-outline btn-sm" id="btnReset">Start Over</button>
+    </div>
+  </div>
+
+  <!-- HALL OF FAME -->
+  <div class="card">
+    <h3 style="font-family:Impact,sans-serif;color:var(--y);font-size:1.5rem;margin-bottom:16px;transform:rotate(-0.5deg);display:block">🏆 MEME HALL OF FAME</h3>
+    <div id="hof-grid"></div>
+    <p id="hof-empty" style="color:#555;text-align:center;font-size:0.9rem">Your past lives will appear here...</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
